@@ -43,7 +43,7 @@ for doc in documents:
             continue
         response = embed(chunk)
 
-        #embedding = response["embedding"]
+        
 
         collection.add(
             ids=[f"{doc['id']}_chunk_{idx}"],
