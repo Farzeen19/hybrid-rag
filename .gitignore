@@ -1,0 +1,5 @@
+.env
+rag
+chroma_db
+documents.json
+__pycache__
