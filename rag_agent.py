@@ -2,6 +2,7 @@ import json
 import ollama
 import chromadb
 from backend.llm import generate
+from backend.llm import embed 
 from flask import Flask,request,jsonify
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -40,17 +41,14 @@ for doc in documents:
         chunk_id = f"{doc['id']}_chunk_{idx}"
         if chunk_id in existing_ids:
             continue
-        response = ollama.embeddings(
-            model="mxbai-embed-large",
-            prompt=chunk
-        )
+        response = embed(chunk)
 
-        embedding = response["embedding"]
+        #embedding = response["embedding"]
 
         collection.add(
             ids=[f"{doc['id']}_chunk_{idx}"],
             documents=[chunk],
-            embeddings=[embedding],
+            embeddings=[response],
             metadatas=[{
                 "source": "documents.json",
                 "doc_id": doc["id"],
@@ -66,9 +64,7 @@ def search():
     if not user_query:
         return jsonify({"error":"Query is required"}),400
     
-    query_embedding=ollama.embeddings(
-        model="mxbai-embed-large",
-        prompt=user_query)["embedding"]
+    query_embedding=embed(user_query)
     
     results = collection.query(
         query_embeddings=[query_embedding],
